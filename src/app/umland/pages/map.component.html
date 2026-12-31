@@ -1,0 +1,67 @@
+<main>
+  <app-game-header exitLabel="Sair do mapa" (exit)="leave()" />
+
+  <div class="stage">
+    <button #previous class="arrow" type="button" aria-label="Fase anterior"><lucide-icon name="chevron-left" [size]="40" /></button>
+    <div #swiper class="swiper">
+      <div class="swiper-wrapper">
+        @for (card of cards(); track card.phase.id) {
+          <section class="swiper-slide">
+            <h1>{{ card.phase.nodeType === 'DECISION' ? 'Tome sua decisão' : 'Complete o desafio' }}</h1>
+            <article>
+              @if (card.current) {
+                <span class="stamp">Fase atual</span>
+              } @else if (card.done) {
+                <span class="stamp done">Completo</span>
+              }
+              <div class="info">
+                <h2>{{ card.phase.title }}</h2>
+                <p>{{ card.phase.description }}</p>
+                @if (card.phase.nodeType === 'ACTIVITY') {
+                  <p class="tags">{{ types[card.phase.type].title }} · {{ modes[card.phase.mode] }}</p>
+                  @if (card.progress.accuracy !== null) {
+                    <p class="score">
+                      <lucide-icon name="square-check" color="#00b815" /> {{ card.progress.accuracy }}%
+                      <lucide-icon name="sparkles" [size]="20" /> {{ card.progress.reputation }}
+                    </p>
+                  }
+                }
+                <div class="actions">
+                  @if (card.phase.nodeType === 'DECISION') {
+                    @for (option of card.phase.next; track option.to) {
+                      <button
+                        class="btn green"
+                        type="button"
+                        [disabled]="!card.canChoose || card.choice === option.to"
+                        (click)="choose(card, option.to)"
+                      >
+                        {{ option.text }}
+                      </button>
+                    }
+                  } @else {
+                    <button class="btn green" type="button" [disabled]="!card.unlocked" (click)="play(card.phase.id)">
+                      {{ !card.unlocked ? 'Bloqueada' : card.done ? 'Jogar novamente' : 'Jogar' }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <img class="character" [src]="card.phase.character.image" [alt]="card.phase.character.name" />
+            </article>
+          </section>
+        }
+      </div>
+    </div>
+    <button #next class="arrow" type="button" aria-label="Próxima fase"><lucide-icon name="chevron-right" [size]="40" /></button>
+  </div>
+
+  @if (game.save(); as save) {
+    <div class="progress" role="progressbar" aria-label="Progresso na história" [attr.aria-valuenow]="game.progress()" aria-valuemin="0" aria-valuemax="100">
+      <div [style.width.%]="game.progress()">
+        <span><img [src]="avatarUrl(save.avatar)" alt="" />{{ game.progress() }}%</span>
+      </div>
+    </div>
+  }
+  @if (!game.current()) {
+    <p class="finished">Você terminou a história! Volte a uma decisão para seguir outro caminho.</p>
+  }
+</main>

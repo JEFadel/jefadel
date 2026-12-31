@@ -165,3 +165,33 @@ h1 a:hover {
         font-size: 1rem;
     }
 }
+
+.umland-button {
+    position: absolute;
+    bottom: 48px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 24px 8px 12px;
+    border: 2px solid white;
+    border-radius: 999px;
+    background-color: black;
+    color: white;
+    font-family: consolas, monospace;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.umland-button:hover,
+.umland-button:focus-visible {
+    background-color: white;
+    color: black;
+}
+
+.umland-button img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    object-position: top;
+}

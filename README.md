@@ -57,3 +57,14 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## UMLand (`/umland`)
+
+Versão reduzida do meu TCC, um jogo para praticar UML. Roda inteira no navegador, sem login, backend ou banco:
+
+- `src/app/umland/data/story.json`: fases, falas e gabaritos, exportados do banco do `umland-backend`.
+- `src/app/umland/services/game.service.ts`: faz o papel do backend e guarda o progresso no `localStorage`.
+- `src/app/umland/uml/`: formas do JointJS, correção e verificação dos diagramas.
+
+Projeto original da equipe Matrix (Ângelo Dela Vedova Brocca, João Elias Fadel e Sidnei Henrique Reis dos Santos):
+[frontend](https://github.com/MATRIX-UMLand/umland-frontend) e [backend](https://github.com/MATRIX-UMLand/umland-backend).

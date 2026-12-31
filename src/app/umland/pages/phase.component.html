@@ -1,0 +1,136 @@
+@if (phase(); as phase) {
+  <main>
+    <app-game-header exitLabel="Sair da fase" [canUseItems]="!dialog()" (exit)="dialog.set('exit')" (itemUsed)="useItem($event)">
+      <span class="clock" role="timer" aria-label="Tempo restante" [class.low]="secondsLeft() <= 60" [class.frozen]="frozen()">
+        {{ clock() }}
+        @if (doubleReputation()) {
+          <small title="Reputação em dobro">x2</small>
+        }
+      </span>
+    </app-game-header>
+
+    <div class="bar">
+      <div class="title">
+        <h1>{{ phase.title }}</h1>
+        <span>{{ types[phase.type].title }} · {{ modes[phase.mode] }}</span>
+      </div>
+      <button class="btn-icon" type="button" aria-label="Falas do personagem" title="Falas do personagem" [class.active]="bubble() === 'speech'" (click)="toggle('speech')">
+        <lucide-icon name="message-circle-more" />
+      </button>
+      <button class="btn-icon" type="button" aria-label="Dicas de UML" title="Dicas de UML" [class.active]="bubble() === 'tips'" (click)="toggle('tips')">
+        <lucide-icon name="lightbulb" />
+      </button>
+      <button class="btn-icon" type="button" aria-label="Verificar inconsistências" title="Verificar inconsistências" (click)="check()">
+        <lucide-icon name="book-check" />
+        <span class="count">{{ phase.mode === 'BASIC' ? '∞' : checksLeft() }}</span>
+      </button>
+      <button class="btn green" type="button" (click)="dialog.set('confirm')"><lucide-icon name="send" [size]="20" />Entregar</button>
+    </div>
+
+    @for (current of [attempt()]; track current) {
+      <app-diagram-editor [diagramType]="phase.diagramType!" [initial]="diagram()" (changed)="onChange($event)" />
+    }
+
+    @if (inconsistencies().length) {
+      <div class="problems" role="alert">
+        <button type="button" aria-label="Fechar" (click)="clearProblems()"><lucide-icon name="x" [size]="18" /></button>
+        <b><lucide-icon name="triangle-alert" [size]="20" /> Inconsistências</b>
+        <ul>
+          @for (message of inconsistencies(); track $index) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (bubble(); as open) {
+      <div class="bubble" [class.tips]="open === 'tips'">
+        <div class="bubble-header">
+          <b>{{ open === 'tips' ? 'Dicas de UML' : phase.character.name }}</b>
+          <button type="button" aria-label="Fechar" (click)="bubble.set(null)"><lucide-icon name="x" [size]="18" /></button>
+        </div>
+        <app-carousel [items]="open === 'tips' ? tips : phase.dialogues" />
+      </div>
+    }
+    <button class="character" type="button" [class.covered]="editor()?.inspecting()" [attr.aria-label]="'Ouvir ' + phase.character.name" (click)="toggle('speech')">
+      <img [src]="phase.character.image" alt="" />
+    </button>
+  </main>
+
+  @switch (dialog()) {
+    @case ('intro') {
+      <div class="overlay">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+          <video [src]="'assets/umland/videos/' + phase.type + '.mp4'" autoplay loop playsinline [muted]="true"></video>
+          <h2 id="intro-title">{{ types[phase.type].title }}</h2>
+          <p>{{ types[phase.type].description }}</p>
+          <p>
+            Escolha um elemento na barra e clique no quadro. Para ligar dois elementos, escolha a relação e clique na
+            origem e no destino. Você passa com 40% de acerto.
+          </p>
+          <div class="dialog-actions"><button class="btn green" type="button" (click)="begin()">Começar</button></div>
+        </div>
+      </div>
+    }
+    @case ('confirm') {
+      <div class="overlay">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <h2 id="confirm-title">Entregar o diagrama?</h2>
+          <p>Ele será corrigido, e o resultado muda suas moedas e sua reputação.</p>
+          <div class="dialog-actions">
+            <button class="btn plain" type="button" (click)="dialog.set(null)">Continuar editando</button>
+            <button class="btn green" type="button" (click)="submit()">Entregar</button>
+          </div>
+        </div>
+      </div>
+    }
+    @case ('exit') {
+      <div class="overlay">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+          <h2 id="exit-title">Sair da fase?</h2>
+          <p>Seu diagrama fica salvo para você continuar depois.</p>
+          <div class="dialog-actions">
+            <button class="btn plain" type="button" (click)="dialog.set(null)">Ficar</button>
+            <button class="btn" type="button" (click)="leave()">Voltar ao mapa</button>
+          </div>
+        </div>
+      </div>
+    }
+    @case ('result') {
+      @if (result(); as result) {
+        <div class="overlay">
+          <div class="dialog result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+            <h2 id="result-title">
+              {{ result.isFinal ? 'Você terminou o jogo!' : result.passed ? 'Parabéns, fase concluída!' : 'Ainda não foi dessa vez' }}
+            </h2>
+            <p class="accuracy" [class.good]="result.accuracy >= 80" [class.bad]="!result.passed">{{ result.accuracy }}%</p>
+            <p class="rewards">
+              <span><lucide-icon name="sparkles" /> {{ result.reputation > 0 ? '+' : '' }}{{ result.reputation }}</span>
+              <span><lucide-icon name="circle-dollar-sign" /> +{{ result.coins }}</span>
+            </p>
+            @if (!result.passed) {
+              <p>Você precisa de 40% para liberar a próxima fase.</p>
+            }
+            @if (missing().length) {
+              <div class="missing">
+                <b>Faltou no diagrama</b>
+                <p>{{ missing().join(', ') }}</p>
+              </div>
+            } @else if (result.accuracy < 100) {
+              <p>Os elementos estão todos lá. Confira as ligações e os detalhes.</p>
+            }
+            <div class="dialog-actions">
+              @if (result.accuracy < 100) {
+                <button class="btn" type="button" (click)="retry(false)"><lucide-icon name="pencil" [size]="18" />Continuar editando</button>
+              }
+              <button class="btn plain" type="button" (click)="retry(true)"><lucide-icon name="rotate-ccw" [size]="18" />Recomeçar</button>
+              <button class="btn green" type="button" (click)="leave()">
+                <lucide-icon name="map-pinned" [size]="18" />{{ result.isFinal ? 'Ver créditos' : 'Voltar ao mapa' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  }
+}
