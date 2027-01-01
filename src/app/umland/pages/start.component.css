@@ -102,6 +102,11 @@ input {
   text-align: center;
 }
 
+nav {
+  display: flex;
+  gap: 24px;
+}
+
 .back {
   color: var(--white);
 }

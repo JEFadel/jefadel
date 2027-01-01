@@ -25,6 +25,7 @@ export class PhaseComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly toasts = inject(ToastService);
   protected readonly editor = viewChild(DiagramEditorComponent);
+  private readonly header = viewChild(HeaderComponent);
 
   protected readonly phase = signal<Phase | null>(null);
   protected readonly diagram = signal<object | null>(null);
@@ -76,8 +77,8 @@ export class PhaseComponent implements OnInit, OnDestroy {
   }
 
   private tick(): void {
-    // O tempo não corre enquanto há uma janela aberta.
-    if (this.frozen() || this.dialog() || !this.secondsLeft()) return;
+    // O tempo não corre com o jogo pausado ou com uma janela da fase aberta.
+    if (this.header()?.open() === 'pause' || this.frozen() || this.dialog() || !this.secondsLeft()) return;
     this.secondsLeft.update((seconds) => seconds - 1);
     if (!this.secondsLeft()) {
       this.toasts.show('error', 'O tempo acabou! O diagrama foi entregue como estava.');

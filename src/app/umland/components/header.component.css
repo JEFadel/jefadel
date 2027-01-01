@@ -30,6 +30,14 @@ header {
 
 .player {
   gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.pause {
+  max-width: 360px;
+  text-align: center;
 }
 
 .player img {
