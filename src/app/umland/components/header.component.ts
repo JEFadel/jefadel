@@ -1,4 +1,5 @@
 import { Component, computed, inject, output, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { ITEMS, Item, ItemKey, avatarUrl } from '../data/story';
 import { GameService } from '../services/game.service';
@@ -7,7 +8,7 @@ import { ToastService } from '../services/toast.service';
 /** Barra do topo, com loja e mochila. */
 @Component({
   selector: 'app-game-header',
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, RouterLink],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
 })
@@ -22,7 +23,7 @@ export class HeaderComponent {
   private readonly toasts = inject(ToastService);
   protected readonly items = ITEMS;
   protected readonly avatarUrl = avatarUrl;
-  protected readonly open = signal<'store' | 'backpack' | null>(null);
+  readonly open = signal<'store' | 'backpack' | 'pause' | null>(null);
   protected readonly owned = computed(() =>
     ITEMS.map((item) => ({ ...item, quantity: this.game.save()?.inventory[item.key] ?? 0 })).filter(
       (item) => item.quantity > 0,

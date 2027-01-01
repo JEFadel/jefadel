@@ -17,16 +17,30 @@
     <div class="group">
       <span class="stat" title="Moedas"><lucide-icon class="coin" name="circle-dollar-sign" />{{ save.coins }}</span>
       <span class="stat" title="Reputação"><lucide-icon name="sparkles" />{{ save.reputation }}</span>
-      <span class="player"><img [src]="avatarUrl(save.avatar)" alt="" /><b>{{ save.name }}</b></span>
+      <button class="player" type="button" aria-label="Pausar" title="Pausar" (click)="open.set('pause')">
+        <img [src]="avatarUrl(save.avatar)" alt="" /><b>{{ save.name }}</b>
+      </button>
     </div>
   }
 </header>
 
-@if (open(); as panel) {
+@if (open() === 'pause') {
   <div class="overlay" (click)="open.set(null)">
-    <div class="dialog wide" role="dialog" aria-modal="true" [attr.aria-label]="panel === 'store' ? 'Loja' : 'Mochila'" (click)="$event.stopPropagation()">
+    <div class="dialog pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" (click)="$event.stopPropagation()">
+      <h2 id="pause-title">Jogo pausado</h2>
+      <button class="btn green" type="button" (click)="open.set(null)">Continuar</button>
+      <a class="btn plain" routerLink="/umland/creditos">Ver créditos</a>
+      <a class="btn plain" routerLink="/umland">Tela inicial</a>
+      @if (canUseItems()) {
+        <p>Se você sair agora, o diagrama fica salvo, mas o tempo da fase recomeça.</p>
+      }
+    </div>
+  </div>
+} @else if (open()) {
+  <div class="overlay" (click)="open.set(null)">
+    <div class="dialog wide" role="dialog" aria-modal="true" [attr.aria-label]="open() === 'store' ? 'Loja' : 'Mochila'" (click)="$event.stopPropagation()">
       <div class="dialog-header">
-        <h2>{{ panel === 'store' ? 'Loja de itens' : 'Mochila' }}</h2>
+        <h2>{{ open() === 'store' ? 'Loja de itens' : 'Mochila' }}</h2>
         <span class="stat"><lucide-icon class="coin" name="circle-dollar-sign" />{{ game.save()?.coins }}</span>
         <button class="btn-icon danger" type="button" aria-label="Fechar" (click)="open.set(null)">
           <lucide-icon name="x" />
@@ -34,7 +48,7 @@
       </div>
 
       <div class="items">
-        @if (panel === 'store') {
+        @if (open() === 'store') {
           @for (item of items; track item.key) {
             <article>
               <img [src]="item.image" alt="" />

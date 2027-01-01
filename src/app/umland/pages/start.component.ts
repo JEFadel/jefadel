@@ -46,7 +46,10 @@ import { GameService } from '../services/game.service';
           </form>
         }
         <p class="note">O progresso fica salvo neste navegador. No computador é mais confortável de jogar.</p>
-        <a class="back" routerLink="/">Voltar para jefadel.com</a>
+        <nav>
+          <a class="back" routerLink="/umland/creditos">Créditos</a>
+          <a class="back" routerLink="/">Voltar para jefadel.com</a>
+        </nav>
       </section>
     </main>
   `,

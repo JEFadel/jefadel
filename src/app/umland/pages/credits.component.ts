@@ -1,32 +1,60 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GameService } from '../services/game.service';
 
+/** Créditos originais do TCC: frase, logo sumindo no espaço e texto subindo inclinado. */
 @Component({
   selector: 'app-credits',
   imports: [RouterLink],
-  template: `
-    <main>
-      <img src="assets/umland/logo.svg" alt="UMLand" />
-      <h1>Um jogo para praticar UML</h1>
-      <p>
-        Trabalho de Conclusão de Curso da equipe <b>Matrix</b>, do curso de Engenharia de Software da Pontifícia
-        Universidade Católica do Paraná (PUCPR), 2025.
-      </p>
-      <p><b>Desenvolvedores</b><br />Ângelo Dela Vedova Brocca<br />João Elias Fadel<br />Sidnei Henrique Reis dos Santos</p>
-      <p><b>Orientação</b><br />Prof. Tiago Adelino Navarro</p>
-      <p>Esta é uma versão reduzida, que roda inteira no navegador.</p>
-      <p><i>Que sua jornada pelo mundo da UML seja repleta de descobertas, desafios e conquistas!</i></p>
-      <nav>
-        <a class="btn" routerLink="/umland/mapa">Voltar ao mapa</a>
-        <a class="btn plain" routerLink="/">Ir para jefadel.com</a>
-      </nav>
-    </main>
-  `,
-  styles: `
-    main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 100%; padding: 32px 16px; background: var(--black); color: #ffcc00; line-height: 1.6; text-align: center; }
-    img { width: min(420px, 80%); filter: invert(1); }
-    p { max-width: 560px; }
-    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  `,
+  templateUrl: './credits.component.html',
+  styleUrl: './credits.component.css',
 })
-export class CreditsComponent {}
+export class CreditsComponent implements OnInit, OnDestroy {
+  protected readonly game = inject(GameService);
+  private readonly crawl = viewChild<ElementRef<HTMLElement>>('crawl');
+  /** Quem pede menos movimento recebe o texto parado. */
+  protected readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  protected readonly stage = signal<'quote' | 'logo' | 'crawl' | 'end'>(this.reduced ? 'crawl' : 'quote');
+  private timer?: ReturnType<typeof setTimeout>;
+  private frame = 0;
+
+  ngOnInit(): void {
+    if (this.reduced) return;
+    this.timer = setTimeout(() => {
+      this.stage.set('logo');
+      this.timer = setTimeout(() => {
+        this.stage.set('crawl');
+        this.frame = requestAnimationFrame((now) => this.roll(now));
+      }, 6000);
+    }, 6000);
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.timer);
+    cancelAnimationFrame(this.frame);
+  }
+
+  /** Sobe a 45 px/s e ganha 8 px/s a cada 5 segundos, como no original. */
+  private roll(start: number): void {
+    const element = this.crawl()!.nativeElement;
+    const view = window.innerHeight;
+    const fadeStart = -(element.scrollHeight - view * 0.3);
+    const end = -(element.scrollHeight + view * 0.5);
+    let position = view * 0.8;
+    let last = start;
+    const step = (now: number) => {
+      // Com a aba em segundo plano não há quadros; o limite evita um salto na volta.
+      const elapsed = Math.min(now - last, 100) / 1000;
+      last = now;
+      position -= (45 + 8 * Math.floor((now - start) / 5000)) * elapsed;
+      if (position <= end) {
+        this.stage.set('end');
+        return;
+      }
+      element.style.transform = `translate3d(0, ${position}px, 0)`;
+      element.style.opacity = String(Math.min(1, (position - end) / (fadeStart - end)));
+      this.frame = requestAnimationFrame(step);
+    };
+    step(start);
+  }
+}
