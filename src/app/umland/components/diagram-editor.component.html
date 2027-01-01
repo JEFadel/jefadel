@@ -1,0 +1,115 @@
+<div class="tools" role="toolbar" aria-label="Elementos do diagrama">
+  @for (item of tools(); track item.type) {
+    <button
+      class="btn-icon"
+      type="button"
+      [class.active]="tool() === item"
+      [attr.aria-label]="item.label"
+      [title]="item.label"
+      [draggable]="item.kind === 'element'"
+      (dragstart)="onDragStart($event, item)"
+      (dragend)="focusName()"
+      (click)="toggleTool(item)"
+    >
+      <img [src]="'assets/umland/uml/icon-' + item.icon + '.svg'" alt="" />
+    </button>
+  }
+</div>
+
+<div class="frame">
+  @if (hint()) {
+    <p class="hint" role="status">{{ hint() }}</p>
+  }
+
+  <div
+    #board
+    class="board"
+    [class.placing]="tool()"
+    (wheel)="onWheel($event)"
+    (dragover)="$event.preventDefault()"
+    (drop)="onDrop($event)"
+  >
+    <div #paper></div>
+
+    @if (selection(); as kind) {
+      <div class="cell-tools" [style.left.px]="box().x + box().width / 2" [style.top.px]="toolsTop()">
+        @if (kind === 'element') {
+          <button type="button" aria-label="Renomear" title="Renomear" (click)="startRenaming()">
+            <lucide-icon name="pencil" [size]="18" />
+          </button>
+        }
+        @if (kind === 'element' || kind === 'class') {
+          <button type="button" aria-label="Ligar a outro elemento" title="Ligar a outro elemento" (click)="linkFromSelected()">
+            <lucide-icon name="link-2" [size]="18" />
+          </button>
+        }
+        <button class="remove" type="button" aria-label="Remover" title="Remover" (click)="remove()">
+          <lucide-icon name="trash-2" [size]="18" />
+        </button>
+      </div>
+
+      @if (renaming()) {
+        <input
+          #nameInput
+          data-name
+          class="rename"
+          aria-label="Nome do elemento"
+          [value]="name()"
+          [style.left.px]="box().x + box().width / 2"
+          [style.top.px]="box().y + box().height + 6"
+          (input)="rename(nameInput.value)"
+          (keydown.enter)="renaming.set(false)"
+          (keydown.escape)="renaming.set(false)"
+          (blur)="renaming.set(false)"
+        />
+      }
+    }
+  </div>
+
+  <div class="zoom">
+    <button type="button" aria-label="Diminuir zoom" (click)="zoomBy(-0.15)"><lucide-icon name="minus" [size]="18" /></button>
+    <button type="button" aria-label="Aumentar zoom" (click)="zoomBy(0.15)"><lucide-icon name="plus" [size]="18" /></button>
+  </div>
+
+  @if (selection() === 'class') {
+    <aside class="inspector" aria-label="Editar classe">
+      <label>Nome da classe<input #className data-name [value]="name()" (input)="rename(className.value)" /></label>
+      <label>Estereótipo (opcional)<input #stereo [value]="stereotype()" (input)="setStereotype(stereo.value)" /></label>
+      @for (list of $any(['attributes', 'operations']); track list) {
+        <fieldset>
+          <legend>{{ list === 'attributes' ? 'Atributos' : 'Operações' }}</legend>
+          @for (member of list === 'attributes' ? attributes() : operations(); track $index) {
+            <div class="member">
+              <select #visibility aria-label="Visibilidade" [value]="member.visibility" (change)="editMember(list, $index, { visibility: visibility.value })">
+                @for (symbol of ['+', '-', '#', '~']; track symbol) {
+                  <option [value]="symbol" [selected]="symbol === member.visibility">{{ symbol }}</option>
+                }
+              </select>
+              <input #memberName aria-label="Nome" [value]="member.name" (input)="editMember(list, $index, { name: memberName.value })" />
+              <input #memberType [attr.aria-label]="list === 'attributes' ? 'Tipo' : 'Retorno'" [value]="member.type" (input)="editMember(list, $index, { type: memberType.value })" />
+              <button type="button" aria-label="Remover" (click)="removeMember(list, $index)"><lucide-icon name="x" [size]="16" /></button>
+            </div>
+          }
+          <button class="add" type="button" (click)="addMember(list)">
+            <lucide-icon name="plus" [size]="16" /> {{ list === 'attributes' ? 'Atributo' : 'Operação' }}
+          </button>
+        </fieldset>
+      }
+    </aside>
+  } @else if (selection() === 'class-link') {
+    <aside class="inspector" aria-label="Multiplicidade">
+      <b>Multiplicidade</b>
+      @for (side of $any(['source', 'target']); track side) {
+        <label>
+          {{ endName(side) }}
+          <select #value (change)="changeMultiplicity(side, value.value)">
+            <option value="">Não definida</option>
+            @for (option of multiplicities; track option) {
+              <option [value]="option" [selected]="option === (side === 'source' ? multiplicity().source : multiplicity().target)">{{ option }}</option>
+            }
+          </select>
+        </label>
+      }
+    </aside>
+  }
+</div>

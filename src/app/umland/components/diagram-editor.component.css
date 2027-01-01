@@ -1,0 +1,209 @@
+:host {
+  display: flex;
+  gap: 16px;
+  min-height: 0;
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tools img {
+  width: 24px;
+  max-height: 28px;
+}
+
+.frame {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.board {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  border: 2px solid #a6a6a6;
+  border-radius: 20px;
+  background: #fafafa;
+}
+
+.board.placing {
+  cursor: crosshair;
+}
+
+.hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 3;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: var(--black);
+  color: var(--white);
+  font-size: 14px;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cell-tools {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+
+.cell-tools button,
+.zoom button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.cell-tools button:hover,
+.zoom button:hover {
+  background: var(--yellow);
+}
+
+.cell-tools .remove {
+  color: #d00000;
+}
+
+.rename {
+  position: absolute;
+  z-index: 2;
+  width: 220px;
+  padding: 8px;
+  border: 2px solid var(--yellow);
+  border-radius: 6px;
+  background: var(--white);
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.zoom {
+  position: absolute;
+  bottom: 20px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.inspector {
+  position: absolute;
+  top: 12px;
+  right: 24px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 330px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #bbb;
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  font-size: 14px;
+}
+
+.inspector label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inspector input,
+.inspector select {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: var(--white);
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.member {
+  display: grid;
+  grid-template-columns: 44px 1.3fr 1fr 28px;
+  gap: 4px;
+}
+
+.member button,
+.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: #eee;
+}
+
+.add {
+  padding: 6px;
+}
+
+@media (max-width: 860px) {
+  :host {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tools {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .frame {
+    min-height: 0;
+  }
+
+  .board {
+    border-radius: 12px;
+  }
+
+  .hint {
+    width: max-content;
+    max-width: 90%;
+  }
+
+  .inspector {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    max-height: 60%;
+  }
+
+  /* Abaixo de 16px o iOS dá zoom na página ao focar o campo. */
+  .rename,
+  .inspector input,
+  .inspector select {
+    font-size: 16px;
+  }
+}

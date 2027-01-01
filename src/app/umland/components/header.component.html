@@ -1,0 +1,63 @@
+<header>
+  <div class="group">
+    <button class="btn-icon danger" type="button" [attr.aria-label]="exitLabel()" [title]="exitLabel()" (click)="exit.emit()">
+      <lucide-icon name="x" />
+    </button>
+    <button class="btn-icon" type="button" aria-label="Loja" title="Loja" (click)="open.set('store')">
+      <lucide-icon name="store" />
+    </button>
+    <button class="btn-icon" type="button" aria-label="Mochila" title="Mochila" (click)="open.set('backpack')">
+      <lucide-icon name="backpack" />
+    </button>
+  </div>
+
+  <ng-content />
+
+  @if (game.save(); as save) {
+    <div class="group">
+      <span class="stat" title="Moedas"><lucide-icon class="coin" name="circle-dollar-sign" />{{ save.coins }}</span>
+      <span class="stat" title="Reputação"><lucide-icon name="sparkles" />{{ save.reputation }}</span>
+      <span class="player"><img [src]="avatarUrl(save.avatar)" alt="" /><b>{{ save.name }}</b></span>
+    </div>
+  }
+</header>
+
+@if (open(); as panel) {
+  <div class="overlay" (click)="open.set(null)">
+    <div class="dialog wide" role="dialog" aria-modal="true" [attr.aria-label]="panel === 'store' ? 'Loja' : 'Mochila'" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h2>{{ panel === 'store' ? 'Loja de itens' : 'Mochila' }}</h2>
+        <span class="stat"><lucide-icon class="coin" name="circle-dollar-sign" />{{ game.save()?.coins }}</span>
+        <button class="btn-icon danger" type="button" aria-label="Fechar" (click)="open.set(null)">
+          <lucide-icon name="x" />
+        </button>
+      </div>
+
+      <div class="items">
+        @if (panel === 'store') {
+          @for (item of items; track item.key) {
+            <article>
+              <img [src]="item.image" alt="" />
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p>
+              <button class="btn" type="button" (click)="buy(item)">Comprar por {{ item.price }}</button>
+            </article>
+          }
+        } @else {
+          @for (item of owned(); track item.key) {
+            <article>
+              <img [src]="item.image" alt="" />
+              <h3>{{ item.title }} ({{ item.quantity }})</h3>
+              <p>{{ item.description }}</p>
+              <button class="btn green" type="button" [disabled]="!canUseItems()" (click)="use(item)">
+                {{ canUseItems() ? 'Usar' : 'Use em uma fase' }}
+              </button>
+            </article>
+          } @empty {
+            <p class="empty">Sua mochila está vazia. Compre itens na loja com as moedas que ganhar nas fases.</p>
+          }
+        }
+      </div>
+    </div>
+  </div>
+}
